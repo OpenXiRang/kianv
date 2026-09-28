@@ -1,0 +1,86 @@
+name: kianriscv
+version: 0.1.0
+spec: '0.1'
+kind: ip
+lang: verilog
+identity:
+  slug: kianriscv-tapeout-foreign
+  display_name: KianV
+  summary: 'Hirosh Dabui''s KianV, a multi-cycle RV32IMA core with Sv32 that boots Linux, taken as a black box.'
+  category: processor
+  subcategories:
+  - riscv
+  ip_family: kianriscv
+  integration_profile: []
+  maturity: planned
+contract:
+  version: 1
+  ctrl:
+    shape: none
+    aw: 32
+    dw: 32
+params:
+  # TLB 走组相联缓存，组数与路数都经 $clog2，条目数得是 2 的幂；上游各板子都用 64
+  itlbEntries: { type: choice, values: [8, 16, 32, 64], default: 64, desc: 取指 TLB 条目数 }
+  dtlbEntries: { type: choice, values: [8, 16, 32, 64], default: 64, desc: 访存 TLB 条目数 }
+  resetAddr: { type: int, default: 0, range: [0, 4294967295] }
+  systemClk: { type: int, default: 50000000, range: [1000000, 200000000], desc: 核的时钟频率，计时器按它换算 }
+emit:
+- kind: foreign
+  lang: verilog
+  top: kianv_harris_mc_edition
+  rtl:
+  - { glob: "third_party/kianriscv/linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition/*.v" }
+  includes: [third_party/kianriscv/linux_socs/kianv_mc_rv32ima_sv32/engineering/kianv_harris_edition]
+  # 同名的模块参数在顶层声明了却没往下传，下层用的是这两个宏；两边都投影，免得对不上
+  defines:
+    NUM_ENTRIES_ITLB: itlbEntries
+    NUM_ENTRIES_DTLB: dtlbEntries
+  params:
+    NUM_ENTRIES_ITLB: itlbEntries
+    NUM_ENTRIES_DTLB: dtlbEntries
+    RESET_ADDR: resetAddr
+    SYSTEM_CLK: systemClk
+  clock:
+    port: clk
+  reset:
+    port: resetn
+    active: low
+    sync: true
+  ports:
+  # picorv32 式的一口：valid 举着直到 ready 那一拍；物理地址 34 位（Sv32）
+  - endpoint: mem
+    kind: transaction
+    role: manager
+    profile: kianv-mem
+    prefix: mem_
+  # 3 是机器软件中断、7 是机器计时器，9 与 11 是 PLIC 的 S 与 M 两个上下文
+  - endpoint: irq
+    kind: event
+    role: sink
+    map:
+      msip: IRQ3
+      mtip: IRQ7
+      seip: IRQ9
+      meip: IRQ11
+  - endpoint: pins
+    kind: physical
+    type: KianvPins
+    map:
+      accessFault: access_fault
+      pc: PC
+      timerCounter: timer_counter
+      isInstruction: is_instruction
+      icacheFlush: icache_flush
+  limits:
+  - 只接了带 Sv32 的那一份核（linux_socs/kianv_mc_rv32ima_sv32）；上游另有无 MMU 的几份与整颗 SoC，本版不接
+tasks:
+  isa:
+    desc: 标准 riscv-tests 的 p 环境，rv32ui/um/ua/mi/si 逐个交叉编译、Verilator 跑
+    run: bash htest/isa.sh {{resolved}} {{out}}
+test:
+  upstream:
+  - { name: isa, task: isa, timeout: 1800 }
+targets:
+  foreign:
+    driver: foreign

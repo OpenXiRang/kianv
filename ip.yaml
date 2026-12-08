@@ -1,16 +1,16 @@
-name: kianriscv
+name: kianv
 version: 0.1.0
 spec: '0.3'
 kind: ip
 lang: verilog
 identity:
-  slug: kianriscv-tapeout-foreign
+  slug: kianv-xirang-foreign
   display_name: KianV
   summary: 'Hirosh Dabui''s KianV, a multi-cycle RV32IMA core with Sv32 that boots Linux, taken as a black box.'
   category: processor
   subcategories:
   - riscv
-  ip_family: kianriscv
+  ip_family: kianv
   integration_profile: []
   maturity: planned
 contract:

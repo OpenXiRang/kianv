@@ -1,0 +1,22 @@
+--- a/src/kianv_harris_edition/sv32_translate_data_to_physical.v
++++ b/src/kianv_harris_edition/sv32_translate_data_to_physical.v
+@@ -140,6 +140,8 @@
+                 end
+               end
+ 
++              if (!`GET_PTE_A(pte_eff) || (is_write && !`GET_PTE_D(pte_eff))) page_fault_nxt = 1'b1;
++
+               page_offset = address & (`SV32_PAGE_SIZE - 1);
+               pagebase_addr        = ( (pte_eff >> `SV32_PTE_ALIGNED_PPN_SHIFT)
+                                       << `SV32_PTE_ALIGNED_PPN_SHIFT );
+--- a/src/kianv_harris_edition/sv32_translate_instruction_to_physical.v
++++ b/src/kianv_harris_edition/sv32_translate_instruction_to_physical.v
+@@ -124,6 +124,8 @@
+                 end
+               end
+ 
++              if (!`GET_PTE_A(pte)) page_fault_nxt = 1'b1;
++
+               page_offset = address & (`SV32_PAGE_SIZE - 1);
+               pagebase_addr = ((pte >> `SV32_PTE_ALIGNED_PPN_SHIFT) << `SV32_PTE_ALIGNED_PPN_SHIFT);
+               physical_address_nxt = pagebase_addr | page_offset;

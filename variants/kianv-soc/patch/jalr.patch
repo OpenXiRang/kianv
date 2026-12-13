@@ -1,0 +1,11 @@
+--- a/src/kianv_harris_edition/datapath_unit.v
++++ b/src/kianv_harris_edition/datapath_unit.v
+@@ -145,7 +145,7 @@
+   assign mem_wstrb   = wmask & {4{MemWrite}};
+ 
+   assign WD3         = Result;
+-  assign PCNext      = Result;
++  assign PCNext      = {Result[31:1], 1'b0};
+ 
+   wire [31:0] amo_temporary_data;
+   wire [31:0] alu_out_or_amo_scw;

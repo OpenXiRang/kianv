@@ -63,6 +63,9 @@ test:
   - name: isa
     task: isa
     timeout: 1800
+  - name: rtos
+    task: rtos
+    timeout: 600
 emit:
 - kind: foreign
   lang: verilog
@@ -114,6 +117,9 @@ tasks:
   isa:
     desc: 标准 riscv-tests 的 p 环境，rv32ui/um/ua/mi/si 逐个交叉编译、Verilator 跑
     run: bash htest/isa.sh {{resolved}} {{out}}
+  rtos:
+    desc: 真实 FreeRTOS-Kernel 双任务抢占与队列/信号量在 kianv_harris_mc_edition Verilator RTL 启动
+    run: bash htest/rtos_boot.sh {{out}}
 targets:
   foreign:
     driver: foreign
